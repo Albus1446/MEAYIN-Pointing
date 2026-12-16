@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.vscode/
+.idea/
+/figures/
+/paper/jatis_submission/figures/
+/paper/pointing_modal/
+/paper_fig_modes_en.py
+/paper_figs_en.py
+# Track the selected reference data already committed under output.
+/output/**/*.png
+/output/modal_budget/baseline_sweep/*.npz
+/output/tolerance_paradigms/

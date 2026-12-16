@@ -1,0 +1,42 @@
+mode: "Nulling" #观测模式
+npix: 256
+instrument:
+  D_t: 4 #望远镜口径
+  wavelen_min: 4 #探测最短波长
+  wavelen_max: 18.5 #探测最长波长
+  spec_res: 20 #光谱分辨
+  piston_mode: relative  #piston
+  piston_rms: 0e-9  #piston，默认50nm,50e-9
+
+array:
+  baseline: 14.5 #消零基线长度，默认10m
+  phi_n: 360 #旋转角度数，默认360
+  integration_t: 10 #积分时间，默认10h
+
+target:
+  star:
+    temperature: 5778 #恒星温度
+    radius: 1.0  #恒星半径
+    distance: 10.0 #距离我们距离
+    galatic_lat: 0.79 #银纬，用于计算本地黄道光，默认0.8rad
+  planet:
+    temperature: 255 #行星温度，默认255K
+    ang_sep: 0.1 #和恒星分离的角度，默认0.1arcsec
+    ang_pa: 40  #水平角度，默认0度
+    radius: 1.0 #行星半径，默认1.0地球半径
+
+background:
+  stellar_leak: True #恒星光泄露，默认True
+  localzodi: True #本地黄道光，默认True
+  exozodi: 1.0  #外黄道光水平，默认1.0z
+
+obs_set:
+  noise_level: -1 # 默认-1, 使用泊松噪声
+
+algorithm:
+  snr:
+    method: "transmission" #默认使用 'transmission'计算
+    thred: 5
+  reconstruction:
+    method: "auto-correlation" #默认使用自相关计算
+    thred: 0.1

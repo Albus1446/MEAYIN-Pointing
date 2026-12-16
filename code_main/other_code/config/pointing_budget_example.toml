@@ -1,0 +1,51 @@
+# pointing_budget_example.toml —— 指向误差模式叠加容限计算器的示例输入
+# 用法：python analysis/pointing_modal_tolerance.py [config/pointing_budget_example.toml]
+# 单位：µas（视线）、mas（单孔径波束）、cm（杠杆臂）、nm（piston）、%（振幅）。
+# 未列出的源视为 0；把某个源整段注释掉即可从预算中移除。
+
+[target]
+star = "G2V"          # G2V / K2V / M5V（读取 output/coupling/budget_<star>.npz）
+sep_mas = 100.0       # 行星角距（匹配滤波判据用）
+pa_deg = 45.0         # 行星位置角
+
+[criteria]            # 每个判据允许的比值上限（1 = 用满）；设为 0 表示不使用该判据
+r_leak = 1.0          # 差模星光泄漏 / (2 × 黄道光)          —— 零深/背景类
+r_var  = 1.0          # 逐步斩波方差 / 光子噪声方差           —— 定位/噪声类
+r_bias = 1.0          # 去 0ω 后的斩波系统残差 / 光子噪声 RMS —— 系统误差类
+r_mf   = 1.0          # 系统残差在行星模板上的投影 / 噪声     —— 假信号类
+r_thru = 1.0          # 行星通光损失 / 1 %
+
+[tracker]
+mode = "B"            # none：无跟踪；A：三基线跟踪器（α、β 都被补偿）；B：零深型估计器（只补偿 α）
+rej = 2.8e-5          # 跟踪残差因子 |1 − H(f_rot)|
+
+# ---------------- 正演：给定指向规格，算余量 ----------------
+[sources.los_offset_sky]      # 天球固定的视线偏置（随阵列自转进入 1ω）
+delta_uas = 0.3
+pa_deg = 30.0
+
+[sources.los_offset_array]    # 阵列系固定的视线偏置（0ω；β 分量被去 0ω 吸收）
+alpha0_uas = 5.0
+beta0_uas = 0.0
+
+[sources.los_jitter]          # 逐步独立的视线抖动（逐轴 RMS），不经跟踪器补偿
+sigma_uas = 0.30
+
+[sources.beam_jitter]         # 单孔径波束抖动（逐臂逐轴 RMS），含杠杆臂相位
+sigma_mas = 2.5
+lever_cm = 1.0
+
+[sources.piston_iid]          # 非指向参照项：逐臂 piston 残差
+sigma_nm = 0.12
+
+[sources.amplitude_iid]       # 非指向参照项：逐臂振幅失配
+sigma_pct = 0.03
+
+# ---------------- 反解：按权重分配各判据预算 ----------------
+# 权重 = 该源可占用每个判据预算的份额（自动归一化）。可加判据（泄漏、方差、通光）按份额线性分配；
+# r_bias 按平方和（独立残差）分配；r_mf 按线性（最坏同号）分配。
+[allocation]
+los_offset_sky = 0.15
+los_jitter = 0.30
+beam_jitter = 0.35
+piston_iid = 0.20
