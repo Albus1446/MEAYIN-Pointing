@@ -4,7 +4,9 @@ Simulation code and numerical results for *Modal analysis of pointing errors in 
 
 The analysis compares a joint phase and amplitude model with direct propagation through a four-collector X-array. It evaluates stellar leakage, chop variance, coherent residuals, throughput loss and planet localization. The reference calculation gives two different per-axis line-of-sight (LOS) jitter limits. The leakage criterion permits 23.87 µas and the chop-variance criterion permits 0.818 µas.
 
-## Reproduce the figures
+[View the reproduced numerical results](RESULTS.md) · [Inspect the simulations](code_main/other_code/analysis)
+
+## Setup
 
 Use Python 3.12. Run the following from the repository root on macOS or Linux.
 
@@ -12,6 +14,23 @@ Use Python 3.12. Run the following from the repository root on macOS or Linux.
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+```
+
+## Recompute the results from scratch
+
+```sh
+python reproduce.py
+```
+
+Each run starts in a new directory under `reproduced/` containing only the source and configuration files. The runner rebuilds the stellar response and noise budget, runs the direct-propagation and localization experiments, sweeps the wavelength and baseline, draws the figures and runs the tests on the newly computed data. Allow several minutes for a full run. Diagnostic plots may issue font warnings on systems without Chinese fonts.
+
+The run directory contains `output/`, `figures/` and a generated `RESULTS.md`. A failed simulation, test or numerical comparison stops the command. The six CSV files are compared with the archived values using a relative tolerance of 1e-5 and an absolute tolerance of 1e-8. The NPZ budget arrays use 1e-9 and 1e-14, respectively. These are numerical regression tolerances. Figure appearance and file metadata are platform dependent.
+
+To recheck a previous run, pass its directory to `python reproduce.py --check RUN_DIRECTORY`.
+
+## Redraw from the archived data
+
+```sh
 python -m pytest -q code_main/other_code/tests
 python paper/jatis_submission/figscripts/make_en.py --all figures
 ```
@@ -56,7 +75,7 @@ In Fig. 4 each row is divided by its largest entry across all eight phase and am
 
 The validation CSV uses `engine` for the modal prediction and `exact` for direct propagation. The two wavelengths for each of 300 configurations are 4.10 and 10.09 µm. The analysis retains 398 leakage, 421 variance and 400 bias comparisons after applying the selection criteria in `valid_mask`. In the wavelength sweep, LOS limits are in µas, beam-jitter limits are in mas and `inf` indicates that the scan found no finite bound.
 
-## Rerun the simulations
+## Run individual simulations
 
 The commands below regenerate numerical outputs and may overwrite the corresponding archived CSV files. Run them in a fresh clone to keep your reference results unchanged. The direct-propagation and localization calculations take longer than the figure-only workflow. Some diagnostic plots use Chinese labels.
 
